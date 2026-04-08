@@ -1,0 +1,23 @@
+WITH clinic_profit AS (
+    SELECT 
+        c.state,
+        c.cid,
+        c.clinic_name,
+        SUM(cs.amount) - COALESCE(SUM(e.amount), 0) AS profit
+    FROM clinics c
+    LEFT JOIN clinic_sales cs 
+        ON c.cid = cs.cid 
+        AND DATE_TRUNC('month', cs.datetime) = '2021-09-01'
+    LEFT JOIN expenses e 
+        ON c.cid = e.cid 
+        AND DATE_TRUNC('month', e.datetime) = '2021-09-01'
+    GROUP BY c.state, c.cid, c.clinic_name
+),
+ranked AS (
+    SELECT *,
+        RANK() OVER (PARTITION BY state ORDER BY profit ASC) AS rnk
+    FROM clinic_profit
+)
+SELECT state, cid, clinic_name, profit
+FROM ranked
+WHERE rnk = 2;

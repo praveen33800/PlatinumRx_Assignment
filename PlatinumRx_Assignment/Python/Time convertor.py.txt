@@ -1,0 +1,17 @@
+def format_minutes(total_minutes):
+    hours = total_minutes // 60
+    minutes = total_minutes % 60
+
+    result = ""
+
+    if hours > 0:
+        result += f"{hours} hr" if hours == 1 else f"{hours} hrs"
+
+    if minutes > 0:
+        if hours > 0:
+            result += " "
+        result += f"{minutes} minute" if minutes == 1 else f"{minutes} minutes"
+
+    return result.strip()
+total_minutes=int(input())    
+print(format_minutes(total_minutes))
